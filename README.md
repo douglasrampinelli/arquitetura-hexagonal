@@ -61,7 +61,21 @@ A classe [CustomerController](hexagonal/src/main/java/com/doug/hexagonal/adapter
 | PUT | `/api/v1/customers/{id}` | Atualizar |
 | DELETE | `/api/v1/customers/{id}` | Excluir |
 
-Consulte os [objetos de entrada](hexagonal/src/main/java/com/doug/hexagonal/adapters/in/controller/request/) antes de montar o cadastro. Para consultar um cliente, substitua `ID_DO_CLIENTE` por um identificador existente.
+### Exemplo de cadastro
+
+Envie o JSON abaixo por `POST /api/v1/customers` com `Content-Type: application/json`. Os três campos de [CustomerRequest](hexagonal/src/main/java/com/doug/hexagonal/adapters/in/controller/request/CustomerRequest.java) são obrigatórios e não podem ficar em branco.
+
+```json
+{
+  "name": "Ana Exemplo",
+  "cpf": "00000000000",
+  "zipCode": "01001000"
+}
+```
+
+O [caso de uso de cadastro](hexagonal/src/main/java/com/doug/hexagonal/application/core/usecase/InsertCustomerUseCase.java) consulta o endereço, associa o resultado ao cliente, persiste o cadastro e envia o CPF para validação. Para testar com esse CEP, a API de endereços deve atender `GET /addresses/01001000` e fornecer `street`, `city` e `state`.
+
+O POST bem-sucedido devolve **HTTP 200 sem corpo**. Obtenha o identificador do documento salvo no banco `hexagonal` e substitua `ID_DO_CLIENTE` na consulta. O GET retorna os dados do cliente. PUT e DELETE retornam HTTP 204 em caso de sucesso.
 
 ```bash
 curl -i http://localhost:8081/api/v1/customers/ID_DO_CLIENTE
